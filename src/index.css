@@ -29,3 +29,18 @@ body {
 }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Clean cinematic hero backdrop (never a stretched thumbnail) */
+.hero-bg {
+  background:
+    radial-gradient(90% 120% at 85% 0%, rgba(193,255,61,.16) 0%, transparent 55%),
+    radial-gradient(70% 100% at 0% 20%, rgba(56,229,77,.18) 0%, transparent 55%),
+    linear-gradient(135deg, #07130b 0%, #0a1f10 45%, #04120a 100%);
+}
+.hero-grid {
+  background-image:
+    linear-gradient(rgba(183,240,156,.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(183,240,156,.14) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(80% 80% at 50% 30%, black 0%, transparent 100%);
+}

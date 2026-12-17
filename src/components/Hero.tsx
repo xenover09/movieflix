@@ -11,43 +11,74 @@ interface HeroProps {
 
 export default function Hero({ movie, inMyList, onPlay, onMoreInfo, onToggleMyList }: HeroProps) {
   return (
-    <section className="relative h-[78vh] min-h-[480px] w-full overflow-hidden">
-      <PosterImage movie={movie} eager showTitle={false} className="absolute inset-0 h-full w-full opacity-70 [&_img]:object-top" />
-      <div className="absolute inset-0 bg-gradient-to-tr from-[#0a8a3c]/35 via-transparent to-[#c1ff3d]/15" />
-      <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/50 to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#0a0a0a] to-transparent" />
-      <div className="relative z-10 mx-auto flex h-full max-w-[1600px] flex-col justify-end px-4 pb-24 sm:px-8">
-        <p className="mb-2 text-sm font-bold uppercase tracking-[0.3em] brand-text">
-          Featured
-        </p>
-        <h1 className="max-w-2xl text-4xl font-black leading-tight sm:text-6xl">{movie.title}</h1>
-        <p className="mt-3 flex flex-wrap items-center gap-3 text-sm text-neutral-300">
-          <span className="font-semibold text-parrot-400">{movie.rating.toFixed(1)} Rating</span>
-          <span>{movie.year}</span>
-          <span>{movie.duration}</span>
-          <span>{movie.genres.join(' · ')}</span>
-        </p>
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-neutral-200 sm:text-base">
-          {movie.description}
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
+    <section className="hero-bg relative w-full overflow-hidden">
+      {/* Clean cinematic backdrop: layered parrot-green glows on near-black.
+          No stretched thumbnail is ever used as the background. */}
+      <div aria-hidden className="pointer-events-none absolute -left-40 top-10 h-96 w-96 rounded-full bg-parrot-500/20 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute right-[12%] top-[-8rem] h-[28rem] w-[28rem] rounded-full bg-[#c1ff3d]/15 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute bottom-[-10rem] left-1/3 h-80 w-80 rounded-full bg-emerald-500/10 blur-3xl" />
+      <div aria-hidden className="hero-grid pointer-events-none absolute inset-0 opacity-[0.16]" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#0a0a0a] to-transparent" />
+
+      <div className="relative z-10 mx-auto grid min-h-[620px] max-w-[1600px] items-center gap-10 px-4 pb-20 pt-28 sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:pb-24 lg:pt-32">
+        <div className="max-w-3xl">
+          <p className="mb-3 text-sm font-black uppercase tracking-[0.35em] brand-text">Featured</p>
+          <h1 className="max-w-3xl text-5xl font-black leading-[0.95] tracking-tight text-white drop-shadow-2xl sm:text-7xl">
+            {movie.title}
+          </h1>
+          <p className="mt-5 flex flex-wrap items-center gap-3 text-sm font-medium text-neutral-200 sm:text-base">
+            <span className="rounded-full bg-parrot-500/15 px-3 py-1 font-black text-parrot-300 ring-1 ring-parrot-400/30">
+              {movie.rating.toFixed(1)} Rating
+            </span>
+            <span>{movie.year}</span>
+            <span aria-hidden className="text-parrot-400">•</span>
+            <span>{movie.duration}</span>
+            <span aria-hidden className="text-parrot-400">•</span>
+            <span>{movie.genres.join(' · ')}</span>
+          </p>
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-neutral-200 sm:text-lg">
+            {movie.description}
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <button
+              onClick={() => onPlay(movie)}
+              className="brand-gradient flex items-center gap-2 rounded-md px-8 py-3 text-base font-black text-[#052e12] shadow-xl shadow-parrot-600/30 transition hover:scale-[1.02]"
+            >
+              <span aria-hidden>▶</span> Play
+            </button>
+            <button
+              onClick={() => onMoreInfo(movie)}
+              className="flex items-center gap-2 rounded-md bg-white/15 px-8 py-3 text-base font-bold text-white ring-1 ring-white/15 backdrop-blur transition hover:bg-white/25"
+            >
+              <span aria-hidden>ⓘ</span> More Info
+            </button>
+            <button
+              onClick={() => onToggleMyList(movie)}
+              className="flex items-center gap-2 rounded-md border border-neutral-400/70 bg-black/25 px-6 py-3 text-base font-semibold text-white backdrop-blur transition hover:border-parrot-300 hover:text-parrot-200"
+            >
+              {inMyList ? '✓ In My List' : '+ My List'}
+            </button>
+          </div>
+        </div>
+
+        {/* Featured poster at its natural portrait shape — never stretched. */}
+        <div className="relative mx-auto hidden w-full max-w-[320px] sm:block lg:max-w-[340px]">
+          <div aria-hidden className="absolute -inset-5 rounded-[2rem] bg-gradient-to-br from-[#c1ff3d]/35 via-parrot-500/20 to-emerald-700/10 blur-2xl" />
           <button
             onClick={() => onPlay(movie)}
-            className="brand-gradient flex items-center gap-2 rounded px-7 py-2.5 text-base font-black text-[#052e12] shadow-lg shadow-parrot-600/30 transition"
+            aria-label={`Play ${movie.title}`}
+            className="group relative block w-full overflow-hidden rounded-2xl bg-neutral-900 shadow-2xl shadow-black/70 ring-1 ring-white/20 transition duration-300 hover:-translate-y-1 hover:ring-parrot-400/70"
           >
-            <span aria-hidden>▶</span> Play
-          </button>
-          <button
-            onClick={() => onMoreInfo(movie)}
-            className="flex items-center gap-2 rounded bg-neutral-500/60 px-7 py-2.5 text-base font-bold text-white transition hover:bg-neutral-500/40"
-          >
-            <span aria-hidden>ⓘ</span> More Info
-          </button>
-          <button
-            onClick={() => onToggleMyList(movie)}
-            className="flex items-center gap-2 rounded border border-neutral-400 px-5 py-2.5 text-base font-semibold text-white transition hover:border-white"
-          >
-            {inMyList ? '✓ In My List' : '+ My List'}
+            <PosterImage movie={movie} eager className="relative aspect-[2/3] w-full" />
+            <span className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/95 via-black/55 to-transparent px-5 pb-5 pt-16 text-left">
+              <span>
+                <span className="block text-xs font-black uppercase tracking-[0.25em] text-parrot-300">Now showing</span>
+                <span className="mt-1 block text-xl font-black leading-tight text-white">{movie.title}</span>
+              </span>
+              <span className="brand-gradient flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg font-black text-[#052e12] shadow-lg shadow-parrot-600/40 transition group-hover:scale-110">
+                ▶
+              </span>
+            </span>
           </button>
         </div>
       </div>

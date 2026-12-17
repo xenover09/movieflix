@@ -34,18 +34,18 @@ export default function DetailsModal({
         className="w-full max-w-3xl overflow-hidden rounded-xl bg-neutral-900 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="relative aspect-video w-full">
-          <PosterImage movie={movie} eager showTitle={false} className="absolute inset-0 h-full w-full [&_img]:object-top" />
-          <div className="absolute inset-0 bg-gradient-to-t from-neutral-900 via-transparent to-transparent" />
+        <div className="hero-bg relative flex gap-5 p-6 sm:gap-7 sm:p-8">
+          <div aria-hidden className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-parrot-500/20 blur-3xl" />
+          <PosterImage movie={movie} eager className="relative aspect-[3/4] w-32 shrink-0 rounded-lg shadow-2xl ring-1 ring-white/15 sm:w-44" />
           <button
             onClick={onClose}
             aria-label="Close details"
-            className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-black/80 text-lg transition hover:bg-black"
+            className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/80 text-lg transition hover:bg-black"
           >
             ✕
           </button>
-          <div className="absolute bottom-6 left-6 right-6">
-            <h2 className="text-3xl font-black sm:text-4xl">{movie.title}</h2>
+          <div className="relative min-w-0 self-end pb-1">
+            <h2 className="text-3xl font-black leading-tight sm:text-4xl">{movie.title}</h2>
             <div className="mt-4 flex flex-wrap gap-3">
               <button
                 onClick={() => onPlay(movie)}

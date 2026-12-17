@@ -17,10 +17,10 @@ export default function MovieCard({
   onToggleMyList,
 }: MovieCardProps) {
   return (
-    <article className="group relative w-60 shrink-0 overflow-hidden rounded-lg bg-neutral-900 ring-1 ring-white/5 transition duration-300 hover:z-10 hover:scale-[1.04] hover:shadow-2xl hover:shadow-black hover:ring-parrot-500/60 sm:w-64">
+    <article className="group relative w-44 shrink-0 overflow-hidden rounded-lg bg-neutral-900 ring-1 ring-white/5 transition duration-300 hover:z-10 hover:scale-[1.04] hover:shadow-2xl hover:shadow-black hover:ring-parrot-500/60 sm:w-48">
       <button onClick={() => onMoreInfo(movie)} className="relative block w-full text-left">
-        {/* Short landscape tile: matches the archive thumbnails and keeps rows tidy. */}
-        <PosterImage movie={movie} className="relative aspect-video w-full" />
+        {/* Compact 3:4 poster tile: real poster art, not too tall. */}
+        <PosterImage movie={movie} className="relative aspect-[3/4] w-full" />
         <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent px-3 pb-2 pt-8">
           <span className="block truncate text-sm font-bold text-white drop-shadow">
             {movie.title}

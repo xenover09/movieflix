@@ -14,7 +14,11 @@ on any static host (Netlify, GitHub Pages, Vercel…).
 
 The seed catalog contains 42 public-domain / open-license classics
 (Night of the Living Dead, Metropolis, Nosferatu, His Girl Friday, Detour, …) streaming from the
-Internet Archive, so everything plays out of the box.
+Internet Archive, so everything plays out of the box. Seed posters are real
+theatrical poster artwork hosted on Wikimedia (Commons where available);
+movies with no findable poster show a parrot-gradient title tile instead of
+a video frame. The hero uses a clean dark parrot-gradient backdrop with the
+featured poster shown crisply — never a stretched thumbnail.
 
 ## Run locally
 

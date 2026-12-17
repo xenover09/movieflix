@@ -2,10 +2,53 @@ import type { Movie } from '../types';
 
 /**
  * Seed catalog: public-domain / open-license classics hosted on the
- * Internet Archive. Every embed and poster URL below was verified
- * reachable (HTTP 200) when this project was created.
- * Replace or extend the catalog any time from the Admin panel.
+ * Internet Archive. Posters are real theatrical poster artwork hosted on
+ * Wikimedia (Commons where available; a few small poster files live on
+ * English Wikipedia). Every poster URL was verified reachable (HTTP 200,
+ * image content) when added. Movies with no findable poster use an empty
+ * posterUrl, which renders the parrot-gradient title tile instead of an
+ * archive.org video frame. Replace or extend the catalog any time from
+ * the Admin panel.
  */
+const commonsPoster = (file: string) =>
+  `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=500`;
+const wikipediaPoster = (file: string) =>
+  `https://en.wikipedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=500`;
+
+const POSTERS: Record<string, string> = {
+  Nosferatu1922: wikipediaPoster('Nosferatu poster (Albin Grau, 1922) 1.jpg'),
+  house_on_haunted_hill_ipod: commonsPoster('House on Haunted Hill.jpg'),
+  CarnivalofSouls: commonsPoster('Carnival of Souls (1962 one-sheet poster).jpg'),
+  ThePhantomoftheOpera: commonsPoster('Phantom of the opera 1925 poster.jpg'),
+  the_brain_that_wouldnt_die: commonsPoster('Brainthatwouldntdie film poster.jpg'),
+  DasKabinettdesDoktorCaligariTheCabinetofDrCaligari: commonsPoster('The Cabinet of Doctor Caligari Movie poster.jpg'),
+  Cosmos_War_of_the_Planets: wikipediaPoster('Anno-zero-guerra-nello-spazio-italian-movie-poster-md.jpg'),
+  lost_world: commonsPoster('The Lost World (1925) - film poster.jpg'),
+  '20000LeaguesUndertheSea': commonsPoster('Poster - 20,000 Leagues under the Sea (1916).jpg'),
+  detour_1945: commonsPoster('Detour (poster).jpg'),
+  the_stranger_1946: commonsPoster('The Stranger (1946 film poster).jpg'),
+  suddenly: wikipediaPoster('Suddenly (1954 movie poster).jpg'),
+  Quicksand_clear: wikipediaPoster('Quicksand (1950 movie poster).jpg'),
+  his_girl_friday: commonsPoster('His Girl Friday (1940 poster).jpg'),
+  charlie_chaplin_film_fest: commonsPoster("Poster - A Dog's Life 01.jpg"),
+  meet_john_doe: commonsPoster('Poster - Meet John Doe 01.jpg'),
+  abraham_lincoln: commonsPoster('Poster - Abraham Lincoln (1930) 01.jpg'),
+  Cyrano_DeBergerac: commonsPoster('Cyrano de Bergerac (1951 poster).jpg'),
+  BattleshipPotemkin: commonsPoster('Vintage Potemkin.jpg'),
+  gullivers_travels1939: commonsPoster('Gullivers travel poster 1.jpg'),
+  Sita_Sings_the_Blues: commonsPoster('Sita STB Poster.jpg'),
+  little_princess: wikipediaPoster('Poster of the movie The Little Princess.jpg'),
+  night_of_the_living_dead_dvd: commonsPoster('Night Of The Living Dead (1968) - Poster.jpg'),
+  Metropolis1927EnglishVersion: commonsPoster('Boris Bilinski - Filmplakat für Metropolis restored.jpg'),
+  TheGeneral_201312: commonsPoster('The General (1926) - Movie Poster 2.png'),
+  mclintok_widescreen: wikipediaPoster('Mclintockposter.jpg'),
+  DOA1950: commonsPoster('D.O.A. (1950 poster).jpg'),
+  BeatTheDevil1953: commonsPoster('Beat-the-devil-movie-poster-1953, 2.jpg'),
+  steamboat_bill_ipod: commonsPoster('Steamboat bill poster.jpg'),
+  AStarIsBorn1937FullHDMovie: commonsPoster('A Star Is Born (1937 film poster).jpg'),
+  penny_serenade: wikipediaPoster('Penny Serenade 1941 Poster.jpg'),
+  'plan-9-from-outer-space': commonsPoster('Plan 9 from Outer Space, poster, gtfy.07034.jpg'),
+};
 function archive(
   id: string,
   title: string,
@@ -24,7 +67,7 @@ function archive(
     rating,
     duration,
     description,
-    posterUrl: `https://archive.org/services/img/${id}`,
+    posterUrl: POSTERS[id] ?? '',
     watchUrl: `https://archive.org/embed/${id}`,
     featured,
   };

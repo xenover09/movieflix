@@ -1,12 +1,12 @@
 import type { Movie } from '../types';
 import { seedMovies } from '../data/seedMovies';
 
-// Catalog v2 (Xcinema relaunch): existing visitors get the refreshed seed
-// catalog instead of their stale cached copy. Movies the owner added
-// themselves in the admin panel (ids starting with "movie-") are carried
-// over, and My List is preserved untouched.
-const CATALOG_KEY = 'xcinema.catalog.v2';
-const LEGACY_CATALOG_KEY = 'movieflix.catalog.v1';
+// Catalog v3 (real posters): existing visitors get the refreshed seed
+// catalog with proper poster artwork instead of their stale cached copy.
+// Movies the owner added themselves in the admin panel (ids starting with
+// "movie-") are carried over, and My List is preserved untouched.
+const CATALOG_KEY = 'xcinema.catalog.v3';
+const PREVIOUS_CATALOG_KEYS = ['xcinema.catalog.v2', 'movieflix.catalog.v1'];
 const MY_LIST_KEY = 'movieflix.mylist.v1';
 
 function readJson<T>(key: string): T | null {
@@ -30,12 +30,22 @@ export function loadCatalog(): Movie[] {
   const saved = readJson<Movie[]>(CATALOG_KEY);
   if (Array.isArray(saved) && saved.length > 0) return saved;
 
-  const legacy = readJson<Movie[]>(LEGACY_CATALOG_KEY);
-  if (Array.isArray(legacy) && legacy.length > 0) {
-    const seedIds = new Set(seedMovies.map((m) => m.id));
-    const ownerAdded = legacy.filter(
-      (m) => m.id.startsWith('movie-') && !seedIds.has(m.id),
-    );
+  const seedIds = new Set(seedMovies.map((m) => m.id));
+  const ownerAdded: Movie[] = [];
+  for (const key of PREVIOUS_CATALOG_KEYS) {
+    const previous = readJson<Movie[]>(key);
+    if (!Array.isArray(previous)) continue;
+    for (const movie of previous) {
+      if (
+        movie.id.startsWith('movie-') &&
+        !seedIds.has(movie.id) &&
+        !ownerAdded.some((m) => m.id === movie.id)
+      ) {
+        ownerAdded.push(movie);
+      }
+    }
+  }
+  if (ownerAdded.length > 0) {
     const migrated = [...seedMovies, ...ownerAdded];
     writeJson(CATALOG_KEY, migrated);
     return migrated;
