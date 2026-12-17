@@ -16,9 +16,9 @@ export default function Navbar({ view, onNavigate, search, onSearch }: NavbarPro
       <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-8">
         <button
           onClick={() => onNavigate('home')}
-          className="text-2xl font-black tracking-tight text-red-600"
+          className="brand-text text-3xl font-black italic tracking-tight"
         >
-          MovieFlix
+          Xcinema
         </button>
         <nav className="flex items-center gap-4">
           <button className={linkClass('home')} onClick={() => onNavigate('home')}>
@@ -36,7 +36,7 @@ export default function Navbar({ view, onNavigate, search, onSearch }: NavbarPro
             value={search}
             onChange={(e) => onSearch(e.target.value)}
             placeholder="Search titles…"
-            className="w-40 rounded border border-neutral-600 bg-black/70 px-3 py-1.5 text-sm text-white placeholder-neutral-400 outline-none transition focus:w-56 focus:border-white sm:w-48"
+            className="w-40 rounded border border-neutral-600 bg-black/70 px-3 py-1.5 text-sm text-white placeholder-neutral-400 outline-none transition focus:w-56 focus:border-parrot-500 sm:w-48"
           />
         </div>
       </div>

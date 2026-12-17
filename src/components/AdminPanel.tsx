@@ -37,7 +37,7 @@ const emptyForm: FormState = {
 };
 
 const inputClass =
-  'w-full rounded border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm text-white placeholder-neutral-500 outline-none focus:border-red-600';
+  'w-full rounded border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm text-white placeholder-neutral-500 outline-none focus:border-parrot-500';
 const labelClass = 'mb-1 block text-xs font-semibold uppercase tracking-wide text-neutral-400';
 
 export default function AdminPanel({
@@ -171,7 +171,7 @@ export default function AdminPanel({
     <main className="mx-auto max-w-[1600px] px-4 pb-16 pt-24 sm:px-8">
       <div className="flex flex-wrap items-center gap-4">
         <h1 className="text-3xl font-black">
-          Admin <span className="text-red-600">Panel</span>
+          Admin <span className="brand-text">Panel</span>
         </h1>
         <span className="text-sm text-neutral-400">{movies.length} movies in catalog</span>
         <div className="ml-auto flex flex-wrap gap-2">
@@ -241,7 +241,7 @@ export default function AdminPanel({
             <button
               type="button"
               onClick={submitPasswordChange}
-              className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700"
+              className="brand-gradient rounded px-4 py-2 text-sm font-black text-[#052e12] transition"
             >
               Save new password
             </button>
@@ -307,7 +307,7 @@ export default function AdminPanel({
         <label className="flex items-end gap-2 pb-2 text-sm">
           <input type="checkbox" checked={form.featured}
             onChange={(e) => set('featured', e.target.checked)}
-            className="h-4 w-4 accent-red-600" />
+            className="h-4 w-4 accent-[#16b84b]" />
           Featured (hero banner candidate)
         </label>
         <div className="sm:col-span-2 lg:col-span-3">
@@ -330,7 +330,7 @@ export default function AdminPanel({
         </div>
         <div className="flex gap-3 sm:col-span-2 lg:col-span-3">
           <button type="submit"
-            className="rounded bg-red-600 px-6 py-2.5 font-bold text-white transition hover:bg-red-700">
+            className="brand-gradient rounded px-6 py-2.5 font-black text-[#052e12] transition">
             {editingId ? 'Save changes' : 'Add movie'}
           </button>
           {editingId && (
@@ -348,7 +348,7 @@ export default function AdminPanel({
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           placeholder="Filter by title…"
-          className="w-56 rounded border border-neutral-700 bg-neutral-900 px-3 py-1.5 text-sm outline-none focus:border-red-600"
+          className="w-56 rounded border border-neutral-700 bg-neutral-900 px-3 py-1.5 text-sm outline-none focus:border-parrot-500"
         />
       </div>
       <ul className="mt-4 divide-y divide-neutral-800 rounded-xl border border-neutral-800">

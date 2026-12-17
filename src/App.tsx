@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import type { Movie, View } from './types';
 import {
   loadCatalog,
@@ -13,8 +13,9 @@ import MovieRow from './components/MovieRow';
 import MovieCard from './components/MovieCard';
 import PlayerModal from './components/PlayerModal';
 import DetailsModal from './components/DetailsModal';
-import AdminPanel from './components/AdminPanel';
-import AdminGate from './components/AdminGate';
+// Admin code is split into its own chunk: normal visitors never download it.
+const AdminPanel = lazy(() => import('./components/AdminPanel'));
+const AdminGate = lazy(() => import('./components/AdminGate'));
 
 const isAdminHash = () => window.location.hash === '#admin';
 
@@ -110,10 +111,11 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white">
+    <div className="min-h-screen bg-[#07130b] text-white">
       <Navbar view={view} onNavigate={navigate} search={search} onSearch={setSearch} />
 
       {view === 'admin' ? (
+        <Suspense fallback={<main className="px-4 pt-28 text-center text-neutral-400">Loading…</main>}>
         <AdminGate onBackToSite={backToSite}>
           {({ lock, changePassword }) => (
             <AdminPanel
@@ -126,6 +128,7 @@ export default function App() {
             />
           )}
         </AdminGate>
+        </Suspense>
       ) : searchResults ? (
         <main className="mx-auto max-w-[1600px] px-4 pb-16 pt-24 sm:px-8">
           <h1 className="text-2xl font-bold">
@@ -183,7 +186,7 @@ export default function App() {
                   onClick={() => setGenre(g)}
                   className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
                     genre === g
-                      ? 'bg-white text-black'
+                      ? 'brand-gradient font-black text-[#052e12]'
                       : 'border border-neutral-600 text-neutral-300 hover:border-white'
                   }`}
                 >
@@ -209,7 +212,7 @@ export default function App() {
       )}
 
       <footer className="border-t border-neutral-900 px-4 py-8 text-center text-xs text-neutral-500 sm:px-8">
-        MovieFlix — your personal movie library. Seed catalog: public-domain and open-license
+        Xcinema — your personal movie library. Seed catalog: public-domain and open-license
         classics from the Internet Archive.
       </footer>
 

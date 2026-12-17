@@ -1,4 +1,4 @@
-# MovieFlix
+# Xcinema
 
 A Netflix-style movie website with a hidden, password-locked admin panel.
 Browse a catalog of movies in a dark, Netflix-like UI — hero banner,
@@ -12,8 +12,8 @@ Built with React 18 + TypeScript + Vite + Tailwind CSS. No backend needed:
 the catalog and My List persist in the browser's `localStorage`, so it runs
 on any static host (Netlify, GitHub Pages, Vercel…).
 
-The seed catalog contains 30 public-domain / open-license classics
-(Nosferatu, His Girl Friday, Detour, Carnival of Souls, …) streaming from the
+The seed catalog contains 42 public-domain / open-license classics
+(Night of the Living Dead, Metropolis, Nosferatu, His Girl Friday, Detour, …) streaming from the
 Internet Archive, so everything plays out of the box.
 
 ## Run locally
@@ -98,7 +98,7 @@ Only add content you have the right to share.
 src/
   App.tsx                  Views, search, genre filter, My List wiring
   types.ts                 Movie type
-  data/seedMovies.ts       Seed catalog (30 public-domain classics)
+  data/seedMovies.ts       Seed catalog (42 public-domain classics)
   lib/storage.ts           localStorage load/save/reset helpers
   lib/player.ts            Watch/backlink URL -> playable source conversion
   components/
@@ -106,7 +106,8 @@ src/
     AdminGate.tsx          Password lock for the hidden /#admin panel
     Hero.tsx               Featured banner with Play / More Info
     MovieRow.tsx           Horizontal scrolling row
-    MovieCard.tsx          Poster card with Play / + My List
+    MovieCard.tsx          Short landscape tile with Play / + My List
+    PosterImage.tsx        Poster with parrot-green gradient title fallback
     DetailsModal.tsx       More Info popup
     PlayerModal.tsx        In-site video player
     AdminPanel.tsx         Add / edit / delete / reset catalog
@@ -117,3 +118,18 @@ src/
 MIT. Seed movies are public-domain / open-license works hosted by the
 Internet Archive; posters and streams remain the property of their
 respective archives.
+
+## Xcinema update notes
+
+- Branding: **Xcinema** with a parrot-green gradient accent (logo, buttons,
+  highlights). Movie tiles are short landscape (16:9) cards.
+- Posters: archive thumbnails are small landscape images, so tiles are
+  landscape to match; every poster sits on a parrot-green gradient tile with
+  the movie title, so a slow/broken poster never shows a blank or
+  broken-image tile. Posters lazy-load (`loading="lazy"`, async decoding);
+  only the hero image loads eagerly. The admin panel code is split into its
+  own chunk, so normal visitors never download it.
+- Catalog refresh: the catalog storage key was bumped to
+  `xcinema.catalog.v2`, so existing visitors receive the refreshed
+  42-movie seed catalog on their next visit. Movies added by the owner in
+  the admin panel are carried over, and My List is preserved.

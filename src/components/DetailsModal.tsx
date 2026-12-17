@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import type { Movie } from '../types';
+import PosterImage from './PosterImage';
 
 interface DetailsModalProps {
   movie: Movie;
@@ -34,11 +35,7 @@ export default function DetailsModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="relative aspect-video w-full">
-          <img
-            src={movie.posterUrl}
-            alt={movie.title}
-            className="absolute inset-0 h-full w-full object-cover object-top"
-          />
+          <PosterImage movie={movie} eager showTitle={false} className="absolute inset-0 h-full w-full [&_img]:object-top" />
           <div className="absolute inset-0 bg-gradient-to-t from-neutral-900 via-transparent to-transparent" />
           <button
             onClick={onClose}
@@ -52,7 +49,7 @@ export default function DetailsModal({
             <div className="mt-4 flex flex-wrap gap-3">
               <button
                 onClick={() => onPlay(movie)}
-                className="flex items-center gap-2 rounded bg-white px-6 py-2 font-bold text-black transition hover:bg-white/80"
+                className="brand-gradient flex items-center gap-2 rounded px-6 py-2 font-black text-[#052e12] transition"
               >
                 ▶ Play
               </button>
@@ -67,7 +64,7 @@ export default function DetailsModal({
         </div>
         <div className="p-6">
           <p className="flex flex-wrap items-center gap-3 text-sm text-neutral-300">
-            <span className="font-semibold text-green-400">{movie.rating.toFixed(1)} Rating</span>
+            <span className="font-semibold text-parrot-400">{movie.rating.toFixed(1)} Rating</span>
             <span>{movie.year}</span>
             <span>{movie.duration}</span>
             <span>{movie.genres.join(' · ')}</span>

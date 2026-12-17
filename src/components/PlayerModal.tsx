@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { Movie } from '../types';
 import { toPlayerSource } from '../lib/player';
 
@@ -9,6 +9,7 @@ interface PlayerModalProps {
 
 export default function PlayerModal({ movie, onClose }: PlayerModalProps) {
   const source = toPlayerSource(movie.watchUrl);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -37,13 +38,20 @@ export default function PlayerModal({ movie, onClose }: PlayerModalProps) {
             ✕
           </button>
         </div>
-        <div className="aspect-video w-full overflow-hidden rounded-lg bg-black shadow-2xl">
+        <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black shadow-2xl ring-1 ring-parrot-500/30">
+          {loading && (
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-black">
+              <span className="h-10 w-10 animate-spin rounded-full border-4 border-neutral-700 border-t-parrot-500" />
+              <p className="text-sm text-neutral-300">Loading {movie.title}…</p>
+            </div>
+          )}
           {source.kind === 'video' ? (
-            <video src={source.src} controls autoPlay className="h-full w-full" />
+            <video src={source.src} controls autoPlay className="h-full w-full" onCanPlay={() => setLoading(false)} />
           ) : (
             <iframe
               src={source.src}
               title={movie.title}
+              onLoad={() => setLoading(false)}
               className="h-full w-full"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
               allowFullScreen
@@ -57,7 +65,7 @@ export default function PlayerModal({ movie, onClose }: PlayerModalProps) {
             href={movie.watchUrl}
             target="_blank"
             rel="noreferrer"
-            className="text-neutral-300 underline hover:text-white"
+            className="font-semibold text-parrot-400 underline hover:text-parrot-300"
           >
             Open the watch link directly
           </a>

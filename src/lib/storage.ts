@@ -1,7 +1,12 @@
 import type { Movie } from '../types';
 import { seedMovies } from '../data/seedMovies';
 
-const CATALOG_KEY = 'movieflix.catalog.v1';
+// Catalog v2 (Xcinema relaunch): existing visitors get the refreshed seed
+// catalog instead of their stale cached copy. Movies the owner added
+// themselves in the admin panel (ids starting with "movie-") are carried
+// over, and My List is preserved untouched.
+const CATALOG_KEY = 'xcinema.catalog.v2';
+const LEGACY_CATALOG_KEY = 'movieflix.catalog.v1';
 const MY_LIST_KEY = 'movieflix.mylist.v1';
 
 function readJson<T>(key: string): T | null {
@@ -24,6 +29,17 @@ function writeJson(key: string, value: unknown): void {
 export function loadCatalog(): Movie[] {
   const saved = readJson<Movie[]>(CATALOG_KEY);
   if (Array.isArray(saved) && saved.length > 0) return saved;
+
+  const legacy = readJson<Movie[]>(LEGACY_CATALOG_KEY);
+  if (Array.isArray(legacy) && legacy.length > 0) {
+    const seedIds = new Set(seedMovies.map((m) => m.id));
+    const ownerAdded = legacy.filter(
+      (m) => m.id.startsWith('movie-') && !seedIds.has(m.id),
+    );
+    const migrated = [...seedMovies, ...ownerAdded];
+    writeJson(CATALOG_KEY, migrated);
+    return migrated;
+  }
   return seedMovies;
 }
 

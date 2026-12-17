@@ -98,7 +98,7 @@ export default function AdminGate({ onBackToSite, children }: AdminGateProps) {
         className="w-full max-w-sm rounded-xl border border-neutral-800 bg-neutral-950 p-6"
       >
         <h1 className="text-2xl font-black">
-          Admin <span className="text-red-600">{hasPassword ? 'Locked' : 'Setup'}</span>
+          Admin <span className="brand-text">{hasPassword ? 'Locked' : 'Setup'}</span>
         </h1>
         <p className="mt-2 text-sm text-neutral-400">
           {hasPassword
@@ -148,7 +148,7 @@ export default function AdminGate({ onBackToSite, children }: AdminGateProps) {
         <button
           type="submit"
           disabled={busy}
-          className="mt-6 w-full rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
+          className="mt-6 w-full brand-gradient rounded px-4 py-2 text-sm font-black text-[#052e12] transition disabled:opacity-50"
         >
           {hasPassword ? 'Unlock' : 'Set password & open panel'}
         </button>
