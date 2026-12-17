@@ -11,6 +11,7 @@ interface PlayerModalProps {
 
 export default function PlayerModal({ movie, onClose }: PlayerModalProps) {
   const source = toPlayerSource(movie.watchUrl);
+  console.log('[MovieFlix Player Source]', source);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const [loading, setLoading] = useState(true);
