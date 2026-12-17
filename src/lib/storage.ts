@@ -1,12 +1,19 @@
 import type { Movie } from '../types';
 import { seedMovies } from '../data/seedMovies';
 
-// Catalog v3 (real posters): existing visitors get the refreshed seed
-// catalog with proper poster artwork instead of their stale cached copy.
-// Movies the owner added themselves in the admin panel (ids starting with
-// "movie-") are carried over, and My List is preserved untouched.
-const CATALOG_KEY = 'xcinema.catalog.v3';
-const PREVIOUS_CATALOG_KEYS = ['xcinema.catalog.v2', 'movieflix.catalog.v1'];
+// Catalog v4 (separate backdrop/background thumbnail per movie + image
+// uploads): existing visitors migrate from their previous catalog. Their
+// own movies, featured choices, uploaded poster/backdrop images and edits
+// are preserved; seed movies they never touched are refreshed from the new
+// seed (which now carries backdropUrl), and any brand-new seed movies are
+// added. My List and the admin password hash live under separate keys and
+// are never touched by catalog migration.
+const CATALOG_KEY = 'xcinema.catalog.v4';
+const PREVIOUS_CATALOG_KEYS = [
+  'xcinema.catalog.v3',
+  'xcinema.catalog.v2',
+  'movieflix.catalog.v1',
+];
 const MY_LIST_KEY = 'movieflix.mylist.v1';
 
 function readJson<T>(key: string): T | null {
@@ -18,43 +25,69 @@ function readJson<T>(key: string): T | null {
   }
 }
 
-function writeJson(key: string, value: unknown): void {
+/** Returns false when storage is full/unavailable (e.g. big uploads). */
+function writeJson(key: string, value: unknown): boolean {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch {
-    // Storage full or unavailable — the app keeps working in-memory.
+    return false;
   }
+}
+
+function withBackdrop(movie: Movie): Movie {
+  return movie.backdropUrl === undefined
+    ? { ...movie, backdropUrl: movie.posterUrl ?? '' }
+    : movie;
 }
 
 export function loadCatalog(): Movie[] {
   const saved = readJson<Movie[]>(CATALOG_KEY);
-  if (Array.isArray(saved) && saved.length > 0) return saved;
+  if (Array.isArray(saved) && saved.length > 0) return saved.map(withBackdrop);
 
-  const seedIds = new Set(seedMovies.map((m) => m.id));
-  const ownerAdded: Movie[] = [];
   for (const key of PREVIOUS_CATALOG_KEYS) {
     const previous = readJson<Movie[]>(key);
-    if (!Array.isArray(previous)) continue;
+    if (!Array.isArray(previous) || previous.length === 0) continue;
+
+    const seedById = new Map(seedMovies.map((m) => [m.id, m]));
+    const migrated: Movie[] = [];
+    const seen = new Set<string>();
+
     for (const movie of previous) {
-      if (
-        movie.id.startsWith('movie-') &&
-        !seedIds.has(movie.id) &&
-        !ownerAdded.some((m) => m.id === movie.id)
+      if (seen.has(movie.id)) continue;
+      seen.add(movie.id);
+      const seed = seedById.get(movie.id);
+      if (!seed) {
+        // Owner-added movie: keep exactly as-is (uploads included).
+        migrated.push(withBackdrop(movie));
+      } else if (
+        movie.posterUrl?.startsWith('data:') ||
+        movie.backdropUrl?.startsWith('data:') ||
+        movie.title !== seed.title ||
+        movie.watchUrl !== seed.watchUrl ||
+        Boolean(movie.featured) !== Boolean(seed.featured)
       ) {
-        ownerAdded.push(movie);
+        // Seed movie the owner customized (uploaded image, edited fields,
+        // or changed featured choice): keep their version, fill backdrop.
+        migrated.push(withBackdrop(movie));
+      } else {
+        // Untouched seed movie: refresh from the new seed (new backdrop).
+        migrated.push(seed);
       }
     }
-  }
-  if (ownerAdded.length > 0) {
-    const migrated = [...seedMovies, ...ownerAdded];
+    // Add any seed movies the previous catalog did not have yet.
+    for (const seed of seedMovies) {
+      if (!seen.has(seed.id)) migrated.push(seed);
+    }
     writeJson(CATALOG_KEY, migrated);
     return migrated;
   }
   return seedMovies;
 }
 
-export function saveCatalog(movies: Movie[]): void {
-  writeJson(CATALOG_KEY, movies);
+/** Returns false if the catalog could not be saved (storage full). */
+export function saveCatalog(movies: Movie[]): boolean {
+  return writeJson(CATALOG_KEY, movies);
 }
 
 export function resetCatalog(): Movie[] {

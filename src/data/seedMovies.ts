@@ -68,6 +68,9 @@ function archive(
     duration,
     description,
     posterUrl: POSTERS[id] ?? '',
+    // Seed backdrop defaults to the poster artwork; the owner can upload a
+    // separate background thumbnail per movie in the admin panel.
+    backdropUrl: POSTERS[id] ?? '',
     watchUrl: `https://archive.org/embed/${id}`,
     featured,
   };

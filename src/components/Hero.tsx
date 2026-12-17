@@ -12,8 +12,28 @@ interface HeroProps {
 export default function Hero({ movie, inMyList, onPlay, onMoreInfo, onToggleMyList }: HeroProps) {
   return (
     <section className="hero-bg relative w-full overflow-hidden">
-      {/* Clean cinematic backdrop: layered parrot-green glows on near-black.
-          No stretched thumbnail is ever used as the background. */}
+      {/* Background thumbnail (backdrop): the featured movie's own backdrop
+          image, separate from its poster, under dark + parrot-green
+          overlays so text stays readable. Portrait art crops from the top
+          instead of stretching. No backdrop = gradient glow only. */}
+      {movie.backdropUrl && (
+        <>
+          <img
+            key={movie.id}
+            src={movie.backdropUrl}
+            alt=""
+            aria-hidden
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top opacity-45"
+          />
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#07130b] via-[#07130b]/75 to-[#07130b]/25" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07130b] via-transparent to-[#07130b]/60" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-parrot-600/10 mix-blend-overlay" />
+        </>
+      )}
+      {/* Layered parrot-green glows on near-black. */}
       <div aria-hidden className="pointer-events-none absolute -left-40 top-10 h-96 w-96 rounded-full bg-parrot-500/20 blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute right-[12%] top-[-8rem] h-[28rem] w-[28rem] rounded-full bg-[#c1ff3d]/15 blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute bottom-[-10rem] left-1/3 h-80 w-80 rounded-full bg-emerald-500/10 blur-3xl" />

@@ -72,8 +72,31 @@ site. Open it by adding `/#admin` to the site URL, e.g.
   it the first time you open `/#admin` in your own browser, and don't share
   the `/#admin` link.
 
-- **Add a movie:** title, year, genres, rating, duration, description,
-  poster image URL, and the **watch / backlink URL**.
+- **Featured Movies panel:** a separate section at the top of the admin
+  panel lists the movies currently featured in the big home-page banner.
+  Pick any movie from the dropdown and press **★ Make featured** to feature
+  it, or **Remove** to un-feature it — featured movies are entirely your
+  own choice. If several movies are featured, the banner rotates through
+  them every 8 seconds. You can also toggle ★ on any movie in its category
+  panel or in the add/edit form.
+- **Category panels:** below the form, every category (genre) has its own
+  panel — Horror, Comedy, Crime, Drama, Sci-Fi, Animation, and any other
+  genre in the catalog, plus an **All Movies** panel. Each panel lists that
+  category's movies with Edit / Delete / ★ controls and a
+  **＋ Add movie to <category>** button that opens the form with the genre
+  already filled in. A movie with two genres appears in both panels;
+  editing it anywhere edits the same movie.
+- **Add a movie:** title, year, genres, rating, duration, description, the
+  **watch / backlink URL**, and two pictures you **upload** from your
+  device (no link needed):
+  - **Poster picture** — shown on the movie tile and the featured card.
+  - **Background thumbnail** — a separate wide picture shown behind the
+    featured banner and the details popup, like Netflix.
+  Uploaded pictures are shrunk/compressed in the browser and stored with
+  the catalog in `localStorage`. Very large pictures are rejected with a
+  message; if browser storage fills up, saving warns instead of silently
+  losing the change. (A small "paste an image link instead" option is kept
+  under each upload for remote images.)
 - **Edit / delete** any existing movie, or **reset** the catalog back to
   the seed movies.
 - Changes save instantly in `localStorage` and appear on the front end
@@ -114,7 +137,8 @@ src/
     PosterImage.tsx        Poster with parrot-green gradient title fallback
     DetailsModal.tsx       More Info popup
     PlayerModal.tsx        In-site video player
-    AdminPanel.tsx         Add / edit / delete / reset catalog
+    AdminPanel.tsx         Featured panel, category panels, add/edit/delete
+    (lib/imageUpload.ts)   In-browser poster/backdrop upload + compression
 ```
 
 ## License
@@ -137,3 +161,13 @@ respective archives.
   `xcinema.catalog.v2`, so existing visitors receive the refreshed
   42-movie seed catalog on their next visit. Movies added by the owner in
   the admin panel are carried over, and My List is preserved.
+
+- Featured/backdrop/uploads update: each movie now has a separate
+  `backdropUrl` background thumbnail (seed movies default it to their
+  poster), the hero banner uses it as its background image under dark +
+  parrot-green overlays with the poster card kept separate, and the admin
+  panel gained a dedicated Featured Movies section, per-category panels,
+  and picture uploads (poster + background) instead of image links. The
+  catalog storage key was bumped to `xcinema.catalog.v4`; migration
+  preserves owner-added movies, featured choices, uploaded images, My List,
+  and the admin password.

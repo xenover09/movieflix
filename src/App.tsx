@@ -28,7 +28,9 @@ export default function App() {
   const [playing, setPlaying] = useState<Movie | null>(null);
   const [details, setDetails] = useState<Movie | null>(null);
 
-  useEffect(() => saveCatalog(movies), [movies]);
+  useEffect(() => {
+    saveCatalog(movies);
+  }, [movies]);
   useEffect(() => saveMyList(myList), [myList]);
 
   // The admin panel is hidden: it opens only via the #admin URL hash.
@@ -73,10 +75,30 @@ export default function App() {
     setPlaying(movie);
   };
 
-  const featured = useMemo(
-    () => movies.find((m) => m.featured) ?? movies[0],
-    [movies],
-  );
+  // Featured movies are chosen by the owner in the admin panel. If several
+  // are featured, the hero banner rotates through them every 8 seconds.
+  const featuredList = useMemo(() => movies.filter((m) => m.featured), [movies]);
+  const [featuredIndex, setFeaturedIndex] = useState(0);
+  useEffect(() => {
+    if (featuredList.length < 2 || view !== 'home' || search) return;
+    const timer = setInterval(
+      () => setFeaturedIndex((i) => (i + 1) % featuredList.length),
+      8000,
+    );
+    return () => clearInterval(timer);
+  }, [featuredList.length, view, search]);
+  const featured =
+    featuredList.length > 0
+      ? featuredList[featuredIndex % featuredList.length]
+      : movies[0];
+
+  // Returns false when the catalog could not be saved (browser storage
+  // full, e.g. too many uploaded images) so the admin panel can warn.
+  const changeMovies = (next: Movie[]): boolean => {
+    const saved = saveCatalog(next);
+    if (saved) setMovies(next);
+    return saved;
+  };
   const trending = useMemo(
     () => [...movies].sort((a, b) => b.rating - a.rating).slice(0, 12),
     [movies],
@@ -120,7 +142,7 @@ export default function App() {
           {({ lock, changePassword }) => (
             <AdminPanel
               movies={movies}
-              onChange={setMovies}
+              onChange={changeMovies}
               onReset={() => setMovies(resetCatalog())}
               onBackToSite={backToSite}
               onLock={lock}

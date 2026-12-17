@@ -34,7 +34,23 @@ export default function DetailsModal({
         className="w-full max-w-3xl overflow-hidden rounded-xl bg-neutral-900 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="hero-bg relative flex gap-5 p-6 sm:gap-7 sm:p-8">
+        <div className="hero-bg relative flex gap-5 overflow-hidden p-6 sm:gap-7 sm:p-8">
+          {/* Backdrop (background thumbnail) behind the header; the poster
+              card stays separate and crisp on the left. */}
+          {movie.backdropUrl && (
+            <>
+              <img
+                src={movie.backdropUrl}
+                alt=""
+                aria-hidden
+                loading="eager"
+                decoding="async"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top opacity-40"
+              />
+              <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#07130b]/90 via-[#07130b]/65 to-[#07130b]/30" />
+              <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-neutral-900 via-transparent to-transparent" />
+            </>
+          )}
           <div aria-hidden className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-parrot-500/20 blur-3xl" />
           <PosterImage movie={movie} eager className="relative aspect-[3/4] w-32 shrink-0 rounded-lg shadow-2xl ring-1 ring-white/15 sm:w-44" />
           <button
