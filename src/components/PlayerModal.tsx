@@ -12,6 +12,7 @@ interface PlayerModalProps {
 export default function PlayerModal({ movie, onClose }: PlayerModalProps) {
   const source = toPlayerSource(movie.watchUrl);
   const videoRef = useRef<HTMLVideoElement>(null);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -30,10 +31,8 @@ export default function PlayerModal({ movie, onClose }: PlayerModalProps) {
   }, [onClose]);
 
   useEffect(() => {
-    if (source.kind !== 'hls') return;
-
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || source.kind === 'iframe') return;
 
     let hls: Hls | null = null;
     let cancelled = false;
@@ -41,43 +40,94 @@ export default function PlayerModal({ movie, onClose }: PlayerModalProps) {
     setLoading(true);
     setError('');
 
-    if (Hls.isSupported()) {
-      hls = new Hls();
+    const handleError = (message: string) => {
+      if (cancelled) return;
+      setLoading(false);
+      setError(message);
+    };
 
-      hls.on(Hls.Events.MEDIA_ATTACHED, () => {
-        hls?.loadSource(source.src);
-      });
-
-      hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        if (!cancelled) setLoading(false);
-        video.play().catch(() => {
-          // Browser may require the user to press Play.
+    if (source.kind === 'hls') {
+      if (Hls.isSupported()) {
+        hls = new Hls({
+          enableWorker: true,
+          debug: false,
         });
-      });
 
-      hls.on(Hls.Events.ERROR, (_event, data) => {
-        if (data.fatal && !cancelled) {
+        hls.on(Hls.Events.MEDIA_ATTACHED, () => {
+          if (!cancelled) hls?.loadSource(source.src);
+        });
+
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          if (cancelled) return;
+
           setLoading(false);
-          setError(
-            'Stream could not be loaded. Check stream access and CORS permissions.'
+
+          video.play().catch((err) => {
+            console.warn('[MovieFlix] Autoplay blocked:', err);
+          });
+        });
+
+        hls.on(Hls.Events.ERROR, (_event, data) => {
+          console.error('[MovieFlix HLS Error]', {
+            type: data.type,
+            details: data.details,
+            fatal: data.fatal,
+            response: data.response,
+            url: data.url,
+          });
+
+          if (!data.fatal || cancelled) return;
+
+          handleError(
+            `HLS Error: ${data.details} (${data.type}). Check Console for details.`
           );
+
           hls?.destroy();
           hls = null;
-        }
-      });
+        });
 
-      hls.attachMedia(video);
-    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        hls.attachMedia(video);
+      } else if (
+        video.canPlayType('application/vnd.apple.mpegurl') ||
+        video.canPlayType('application/x-mpegURL')
+      ) {
+        video.src = source.src;
+        video.load();
+      } else {
+        handleError('This browser does not support HLS playback.');
+      }
+    } else {
       video.src = source.src;
       video.load();
-    } else {
-      setLoading(false);
-      setError('HLS playback is not supported by this browser.');
     }
+
+    const onCanPlay = () => {
+      if (!cancelled) setLoading(false);
+    };
+
+    const onVideoError = () => {
+      console.error('[MovieFlix Video Error]', {
+        code: video.error?.code,
+        message: video.error?.message,
+        source: source.src,
+      });
+
+      handleError(
+        `Video playback failed. Media error code: ${video.error?.code ?? 'unknown'}`
+      );
+    };
+
+    video.addEventListener('canplay', onCanPlay);
+    video.addEventListener('error', onVideoError);
 
     return () => {
       cancelled = true;
+
+      video.removeEventListener('canplay', onCanPlay);
+      video.removeEventListener('error', onVideoError);
+
       hls?.destroy();
+      video.pause();
       video.removeAttribute('src');
       video.load();
     };
@@ -108,14 +158,20 @@ export default function PlayerModal({ movie, onClose }: PlayerModalProps) {
             <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-black">
               <span className="h-10 w-10 animate-spin rounded-full border-4 border-neutral-700 border-t-parrot-500" />
               <p className="text-sm text-neutral-300">
-                Loading {movie.title}…
+                Loading {movie.title}...
               </p>
             </div>
           )}
 
           {error && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center p-6 text-center text-sm text-red-400">
-              {error}
+            <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 p-6 text-center text-sm text-red-400">
+              <p>{error}</p>
+              <button
+                onClick={() => window.location.reload()}
+                className="rounded bg-neutral-800 px-4 py-2 text-white hover:bg-neutral-700"
+              >
+                Reload Page
+              </button>
             </div>
           )}
 
@@ -124,6 +180,10 @@ export default function PlayerModal({ movie, onClose }: PlayerModalProps) {
               src={source.src}
               title={movie.title}
               onLoad={() => setLoading(false)}
+              onError={() => {
+                setLoading(false);
+                setError('External player could not be loaded.');
+              }}
               className="h-full w-full"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
               allowFullScreen
@@ -132,15 +192,10 @@ export default function PlayerModal({ movie, onClose }: PlayerModalProps) {
           ) : (
             <video
               ref={videoRef}
-              src={source.kind === 'video' ? source.src : undefined}
               controls
               autoPlay
               playsInline
-              onCanPlay={() => setLoading(false)}
-              onError={() => {
-                setLoading(false);
-                setError('Video could not be played. Check the media URL and server permissions.');
-              }}
+              preload="auto"
               className="h-full w-full"
             />
           )}
