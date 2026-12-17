@@ -38,14 +38,6 @@ export default function Navbar({ view, onNavigate, search, onSearch }: NavbarPro
             placeholder="Search titles…"
             className="w-40 rounded border border-neutral-600 bg-black/70 px-3 py-1.5 text-sm text-white placeholder-neutral-400 outline-none transition focus:w-56 focus:border-white sm:w-48"
           />
-          <button
-            onClick={() => onNavigate('admin')}
-            className={`rounded px-4 py-1.5 text-sm font-semibold text-white transition ${
-              view === 'admin' ? 'bg-red-700' : 'bg-red-600 hover:bg-red-700'
-            }`}
-          >
-            Admin
-          </button>
         </div>
       </div>
     </header>

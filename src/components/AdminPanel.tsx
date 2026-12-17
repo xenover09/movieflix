@@ -7,6 +7,9 @@ interface AdminPanelProps {
   movies: Movie[];
   onChange: (movies: Movie[]) => void;
   onReset: () => void;
+  onBackToSite: () => void;
+  onLock: () => void;
+  onChangePassword: (current: string, next: string) => Promise<string | null>;
 }
 
 interface FormState {
@@ -37,12 +40,42 @@ const inputClass =
   'w-full rounded border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm text-white placeholder-neutral-500 outline-none focus:border-red-600';
 const labelClass = 'mb-1 block text-xs font-semibold uppercase tracking-wide text-neutral-400';
 
-export default function AdminPanel({ movies, onChange, onReset }: AdminPanelProps) {
+export default function AdminPanel({
+  movies,
+  onChange,
+  onReset,
+  onBackToSite,
+  onLock,
+  onChangePassword,
+}: AdminPanelProps) {
   const [form, setForm] = useState<FormState>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [filter, setFilter] = useState('');
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+
+  const submitPasswordChange = async () => {
+    setError(null);
+    setNotice(null);
+    if (newPassword !== confirmPassword) {
+      setError('New passwords do not match.');
+      return;
+    }
+    const problem = await onChangePassword(currentPassword, newPassword);
+    if (problem) {
+      setError(problem);
+      return;
+    }
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setShowPasswordForm(false);
+    setNotice('Admin password changed.');
+  };
 
   const visible = useMemo(
     () =>
@@ -141,13 +174,87 @@ export default function AdminPanel({ movies, onChange, onReset }: AdminPanelProp
           Admin <span className="text-red-600">Panel</span>
         </h1>
         <span className="text-sm text-neutral-400">{movies.length} movies in catalog</span>
-        <button
-          onClick={reset}
-          className="ml-auto rounded border border-neutral-600 px-4 py-2 text-sm font-semibold transition hover:border-white"
-        >
-          Reset catalog to seed
-        </button>
+        <div className="ml-auto flex flex-wrap gap-2">
+          <button
+            onClick={onBackToSite}
+            className="rounded border border-neutral-600 px-4 py-2 text-sm font-semibold transition hover:border-white"
+          >
+            Back to site
+          </button>
+          <button
+            onClick={() => setShowPasswordForm((v) => !v)}
+            className="rounded border border-neutral-600 px-4 py-2 text-sm font-semibold transition hover:border-white"
+          >
+            Change password
+          </button>
+          <button
+            onClick={onLock}
+            className="rounded border border-neutral-600 px-4 py-2 text-sm font-semibold transition hover:border-white"
+          >
+            Lock
+          </button>
+          <button
+            onClick={reset}
+            className="rounded border border-neutral-600 px-4 py-2 text-sm font-semibold transition hover:border-white"
+          >
+            Reset catalog to seed
+          </button>
+        </div>
       </div>
+
+      {showPasswordForm && (
+        <div className="mt-6 grid gap-4 rounded-xl border border-neutral-800 bg-neutral-950 p-5 sm:grid-cols-3">
+          <div>
+            <label className={labelClass} htmlFor="mf-current-password">Current password</label>
+            <input
+              id="mf-current-password"
+              type="password"
+              autoComplete="current-password"
+              className={inputClass}
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+            />
+          </div>
+          <div>
+            <label className={labelClass} htmlFor="mf-new-password">New password</label>
+            <input
+              id="mf-new-password"
+              type="password"
+              autoComplete="new-password"
+              className={inputClass}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+            />
+          </div>
+          <div>
+            <label className={labelClass} htmlFor="mf-confirm-password">Confirm new password</label>
+            <input
+              id="mf-confirm-password"
+              type="password"
+              autoComplete="new-password"
+              className={inputClass}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
+          </div>
+          <div className="flex gap-2 sm:col-span-3">
+            <button
+              type="button"
+              onClick={submitPasswordChange}
+              className="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700"
+            >
+              Save new password
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowPasswordForm(false)}
+              className="rounded border border-neutral-600 px-4 py-2 text-sm font-semibold transition hover:border-white"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
       <p className="mt-2 max-w-3xl text-sm text-neutral-400">
         Paste a watch / backlink URL for each movie — YouTube, Vimeo, a direct .mp4/.webm file,
         or any embeddable watch page. Pressing Play on the front end opens that link in the

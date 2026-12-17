@@ -14,9 +14,12 @@ import MovieCard from './components/MovieCard';
 import PlayerModal from './components/PlayerModal';
 import DetailsModal from './components/DetailsModal';
 import AdminPanel from './components/AdminPanel';
+import AdminGate from './components/AdminGate';
+
+const isAdminHash = () => window.location.hash === '#admin';
 
 export default function App() {
-  const [view, setView] = useState<View>('home');
+  const [view, setView] = useState<View>(() => (isAdminHash() ? 'admin' : 'home'));
   const [movies, setMovies] = useState<Movie[]>(() => loadCatalog());
   const [myList, setMyList] = useState<string[]>(() => loadMyList());
   const [search, setSearch] = useState('');
@@ -27,12 +30,38 @@ export default function App() {
   useEffect(() => saveCatalog(movies), [movies]);
   useEffect(() => saveMyList(myList), [myList]);
 
+  // The admin panel is hidden: it opens only via the #admin URL hash.
+  useEffect(() => {
+    const onHashChange = () => {
+      if (isAdminHash()) {
+        setView('admin');
+        window.scrollTo({ top: 0 });
+      } else {
+        setView((prev) => (prev === 'admin' ? 'home' : prev));
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const backToSite = () => {
+    if (isAdminHash()) {
+      window.history.pushState(null, '', window.location.pathname + window.location.search);
+    }
+    setView('home');
+    setSearch('');
+    window.scrollTo({ top: 0 });
+  };
+
   const toggleMyList = (movie: Movie) =>
     setMyList((prev) =>
       prev.includes(movie.id) ? prev.filter((id) => id !== movie.id) : [...prev, movie.id],
     );
 
   const navigate = (next: View) => {
+    if (next !== 'admin' && isAdminHash()) {
+      window.history.pushState(null, '', window.location.pathname + window.location.search);
+    }
     setView(next);
     setSearch('');
     window.scrollTo({ top: 0 });
@@ -85,11 +114,18 @@ export default function App() {
       <Navbar view={view} onNavigate={navigate} search={search} onSearch={setSearch} />
 
       {view === 'admin' ? (
-        <AdminPanel
-          movies={movies}
-          onChange={setMovies}
-          onReset={() => setMovies(resetCatalog())}
-        />
+        <AdminGate onBackToSite={backToSite}>
+          {({ lock, changePassword }) => (
+            <AdminPanel
+              movies={movies}
+              onChange={setMovies}
+              onReset={() => setMovies(resetCatalog())}
+              onBackToSite={backToSite}
+              onLock={lock}
+              onChangePassword={changePassword}
+            />
+          )}
+        </AdminGate>
       ) : searchResults ? (
         <main className="mx-auto max-w-[1600px] px-4 pb-16 pt-24 sm:px-8">
           <h1 className="text-2xl font-bold">
@@ -100,7 +136,7 @@ export default function App() {
           </h1>
           {searchResults.length === 0 ? (
             <p className="mt-8 text-neutral-400">
-              No titles match. Try another search, or add it from the Admin panel.
+              No titles match. Try another search.
             </p>
           ) : (
             <div className="mt-6 flex flex-wrap gap-4">
@@ -160,7 +196,7 @@ export default function App() {
             <p className="mt-8 text-neutral-400">
               {view === 'mylist'
                 ? 'Your list is empty. Tap + on any movie to add it here.'
-                : 'No movies in this genre yet. Add some from the Admin panel.'}
+                : 'No movies in this genre yet.'}
             </p>
           ) : (
             <div className="mt-6 flex flex-wrap gap-4">

@@ -1,10 +1,12 @@
 # MovieFlix
 
-A Netflix-style movie website with an admin panel. Browse a catalog of movies
-in a dark, Netflix-like UI — hero banner, Trending row, genre rows, search,
-and My List — and manage the whole catalog yourself from the built-in
-**Admin panel**, where every movie gets a watch/backlink URL that plays
-directly inside the site when you press **Play**.
+A Netflix-style movie website with a hidden, password-locked admin panel.
+Browse a catalog of movies in a dark, Netflix-like UI — hero banner,
+Trending row, genre rows, search, and My List — and manage the whole
+catalog yourself from the built-in **Admin panel**, where every movie gets
+a watch/backlink URL that plays directly inside the site when you press
+**Play**. The panel is not linked anywhere on the public site; it opens
+only via the `/#admin` URL and asks for your admin password.
 
 Built with React 18 + TypeScript + Vite + Tailwind CSS. No backend needed:
 the catalog and My List persist in the browser's `localStorage`, so it runs
@@ -51,7 +53,20 @@ Pages, or any static file host.
 
 ## Admin panel & backlinks
 
-Click the red **Admin** button in the top bar.
+The admin panel is hidden from visitors — there is no Admin button on the
+site. Open it by adding `/#admin` to the site URL, e.g.
+`https://your-site.netlify.app/#admin`.
+
+- **First time:** you will be asked to set an admin password (enter it
+  twice). Only a SHA-256 hash of the password is stored, in your browser's
+  `localStorage` — the password itself is never saved or sent anywhere.
+- **After that:** opening `/#admin` asks for the password. The correct
+  password unlocks the panel for that browser tab session; closing the tab
+  locks it again. Inside the panel you can **Lock** it immediately or
+  **Change password** (current + new).
+- Note: because there is no backend, the password is set per browser. Set
+  it the first time you open `/#admin` in your own browser, and don't share
+  the `/#admin` link.
 
 - **Add a movie:** title, year, genres, rating, duration, description,
   poster image URL, and the **watch / backlink URL**.
@@ -87,7 +102,8 @@ src/
   lib/storage.ts           localStorage load/save/reset helpers
   lib/player.ts            Watch/backlink URL -> playable source conversion
   components/
-    Navbar.tsx             Logo, nav links, search, Admin button
+    Navbar.tsx             Logo, nav links, search
+    AdminGate.tsx          Password lock for the hidden /#admin panel
     Hero.tsx               Featured banner with Play / More Info
     MovieRow.tsx           Horizontal scrolling row
     MovieCard.tsx          Poster card with Play / + My List
