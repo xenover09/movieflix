@@ -1,0 +1,192 @@
+import { useEffect, useMemo, useState } from 'react';
+import type { Movie, View } from './types';
+import {
+  loadCatalog,
+  loadMyList,
+  resetCatalog,
+  saveCatalog,
+  saveMyList,
+} from './lib/storage';
+import Navbar from './components/Navbar';
+import Hero from './components/Hero';
+import MovieRow from './components/MovieRow';
+import MovieCard from './components/MovieCard';
+import PlayerModal from './components/PlayerModal';
+import DetailsModal from './components/DetailsModal';
+import AdminPanel from './components/AdminPanel';
+
+export default function App() {
+  const [view, setView] = useState<View>('home');
+  const [movies, setMovies] = useState<Movie[]>(() => loadCatalog());
+  const [myList, setMyList] = useState<string[]>(() => loadMyList());
+  const [search, setSearch] = useState('');
+  const [genre, setGenre] = useState<string>('All');
+  const [playing, setPlaying] = useState<Movie | null>(null);
+  const [details, setDetails] = useState<Movie | null>(null);
+
+  useEffect(() => saveCatalog(movies), [movies]);
+  useEffect(() => saveMyList(myList), [myList]);
+
+  const toggleMyList = (movie: Movie) =>
+    setMyList((prev) =>
+      prev.includes(movie.id) ? prev.filter((id) => id !== movie.id) : [...prev, movie.id],
+    );
+
+  const navigate = (next: View) => {
+    setView(next);
+    setSearch('');
+    window.scrollTo({ top: 0 });
+  };
+
+  const play = (movie: Movie) => {
+    setDetails(null);
+    setPlaying(movie);
+  };
+
+  const featured = useMemo(
+    () => movies.find((m) => m.featured) ?? movies[0],
+    [movies],
+  );
+  const trending = useMemo(
+    () => [...movies].sort((a, b) => b.rating - a.rating).slice(0, 12),
+    [movies],
+  );
+  const genres = useMemo(() => {
+    const counts = new Map<string, number>();
+    movies.forEach((m) => m.genres.forEach((g) => counts.set(g, (counts.get(g) ?? 0) + 1)));
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([g]) => g);
+  }, [movies]);
+
+  const searchResults = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return null;
+    return movies.filter(
+      (m) =>
+        m.title.toLowerCase().includes(q) ||
+        m.genres.some((g) => g.toLowerCase().includes(q)),
+    );
+  }, [movies, search]);
+
+  const gridMovies =
+    view === 'mylist'
+      ? movies.filter((m) => myList.includes(m.id))
+      : genre === 'All'
+        ? movies
+        : movies.filter((m) => m.genres.includes(genre));
+
+  const cardProps = {
+    onPlay: play,
+    onMoreInfo: setDetails,
+    onToggleMyList: toggleMyList,
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0a0a0a] text-white">
+      <Navbar view={view} onNavigate={navigate} search={search} onSearch={setSearch} />
+
+      {view === 'admin' ? (
+        <AdminPanel
+          movies={movies}
+          onChange={setMovies}
+          onReset={() => setMovies(resetCatalog())}
+        />
+      ) : searchResults ? (
+        <main className="mx-auto max-w-[1600px] px-4 pb-16 pt-24 sm:px-8">
+          <h1 className="text-2xl font-bold">
+            Results for “{search.trim()}”
+            <span className="ml-3 text-base font-normal text-neutral-400">
+              {searchResults.length} found
+            </span>
+          </h1>
+          {searchResults.length === 0 ? (
+            <p className="mt-8 text-neutral-400">
+              No titles match. Try another search, or add it from the Admin panel.
+            </p>
+          ) : (
+            <div className="mt-6 flex flex-wrap gap-4">
+              {searchResults.map((movie) => (
+                <MovieCard key={movie.id} movie={movie} inMyList={myList.includes(movie.id)} {...cardProps} />
+              ))}
+            </div>
+          )}
+        </main>
+      ) : view === 'home' ? (
+        <main className="pb-16">
+          {featured && (
+            <Hero
+              movie={featured}
+              inMyList={myList.includes(featured.id)}
+              onPlay={play}
+              onMoreInfo={setDetails}
+              onToggleMyList={toggleMyList}
+            />
+          )}
+          <div className="relative z-10 -mt-16">
+            <MovieRow title="Trending Now" movies={trending} myList={myList} {...cardProps} />
+            {genres
+              .filter((g) => movies.filter((m) => m.genres.includes(g)).length >= 3)
+              .map((g) => (
+                <MovieRow
+                  key={g}
+                  title={g}
+                  movies={movies.filter((m) => m.genres.includes(g))}
+                  myList={myList}
+                  {...cardProps}
+                />
+              ))}
+          </div>
+        </main>
+      ) : (
+        <main className="mx-auto max-w-[1600px] px-4 pb-16 pt-24 sm:px-8">
+          <h1 className="text-3xl font-black">{view === 'mylist' ? 'My List' : 'Movies'}</h1>
+          {view === 'movies' && (
+            <div className="mt-5 flex flex-wrap gap-2">
+              {['All', ...genres].map((g) => (
+                <button
+                  key={g}
+                  onClick={() => setGenre(g)}
+                  className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
+                    genre === g
+                      ? 'bg-white text-black'
+                      : 'border border-neutral-600 text-neutral-300 hover:border-white'
+                  }`}
+                >
+                  {g}
+                </button>
+              ))}
+            </div>
+          )}
+          {gridMovies.length === 0 ? (
+            <p className="mt-8 text-neutral-400">
+              {view === 'mylist'
+                ? 'Your list is empty. Tap + on any movie to add it here.'
+                : 'No movies in this genre yet. Add some from the Admin panel.'}
+            </p>
+          ) : (
+            <div className="mt-6 flex flex-wrap gap-4">
+              {gridMovies.map((movie) => (
+                <MovieCard key={movie.id} movie={movie} inMyList={myList.includes(movie.id)} {...cardProps} />
+              ))}
+            </div>
+          )}
+        </main>
+      )}
+
+      <footer className="border-t border-neutral-900 px-4 py-8 text-center text-xs text-neutral-500 sm:px-8">
+        MovieFlix — your personal movie library. Seed catalog: public-domain and open-license
+        classics from the Internet Archive.
+      </footer>
+
+      {details && (
+        <DetailsModal
+          movie={details}
+          inMyList={myList.includes(details.id)}
+          onClose={() => setDetails(null)}
+          onPlay={play}
+          onToggleMyList={toggleMyList}
+        />
+      )}
+      {playing && <PlayerModal movie={playing} onClose={() => setPlaying(null)} />}
+    </div>
+  );
+}
